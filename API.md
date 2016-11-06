@@ -12,7 +12,7 @@ Rest two optional parameters are (their order is not strict):
 2. block activity status (see `enum EasyBlockStatus`). All block statuses could be changed dynamically at run-time from EasyProfiler GUI. Default status is `profiler::ON`
 
 Examples:
-```
+```cpp
 #include <easy/profiler.h>
 
 void foo(const char* loopName) {
