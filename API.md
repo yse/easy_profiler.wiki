@@ -1,7 +1,7 @@
-#### EASY_END_BLOCK;
+### EASY_END_BLOCK;
 Ends last opened block.
 
-#### EASY_BLOCK(name, . . .);
+### EASY_BLOCK(name, . . .);
 Opens new profiler block. The block will be ended on it's destructor when closing brace will be met or it can be ended manually using `EASY_END_BLOCK` macro.
 
 It's 1st parameter is name. It accepts C-strings and std::string. Compile-time strings are copied only after block close. Run-time strings are copied also on block begin.
