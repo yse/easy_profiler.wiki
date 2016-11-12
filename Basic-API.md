@@ -11,6 +11,13 @@ Possible values:
 - `ON_WITHOUT_CHILDREN` = The block is ON but all of it's children are OFF.
 - `FORCE_ON_WITHOUT_CHILDREN` = The block is ALWAYS ON but all of it's children are OFF.
 
+### EASY_PROFILER_ENABLE and EASY_PROFILER_DISABLE
+Use these macros to enable/disable profiling.
+Profiling information stored only when profiler is enabled.
+EasyProfiler is disabled by default.
+Using these macros is **optional** because you can always start/stop profiling session
+via EasyProfiler GUI.
+
 ### EASY_END_BLOCK;
 Ends last opened block. If last block is `OFF` then do nothing.
 
@@ -94,10 +101,13 @@ void workerThread(void* parameters) {
 
 int main() {
     int dummy1 = 1, dummy2 = 2;
+    
+    EASY_PROFILER_ENABLE;
     std::thread t1(workerThread, &dummy1);
     std::thread t2(workerThread, &dummy2);
     t1.join();
     t2.join();
+    
     return 0;
 }
 ```
@@ -111,6 +121,7 @@ Example:
 
 int main() {
     EASY_MAIN_THREAD;
+    EASY_PROFILER_ENABLE;
     while (true) {
         // main application cycle
     }
