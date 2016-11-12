@@ -91,6 +91,15 @@ void workerThread(void* parameters) {
         // main worker cycle
     }
 }
+
+int main() {
+    int dummy1 = 1, dummy2 = 2;
+    std::thread t1(workerThread, &dummy1);
+    std::thread t2(workerThread, &dummy2);
+    t1.join();
+    t2.join();
+    return 0;
+}
 ```
 
 ### EASY_MAIN_THREAD;
