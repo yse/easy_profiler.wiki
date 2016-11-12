@@ -1,5 +1,7 @@
+This page contains description of basic easy_profiler API.
+
 #### enum EasyBlockStatus
-Enumeration type to control profiled blocks on/off statuses. This is optional feature (all blocks are `ON` by default).
+Enumeration type to control profiled blocks on/off statuses. This is **optional** feature (all blocks are `ON` by default).
 
 Possible values:
 - `OFF` = The block is OFF (block will not be profiled, but it's children would).
@@ -21,7 +23,7 @@ Rest two optional parameters are (their order is not strict):
 - block color in 32-bit ARGB integer format (you can use one of predefined colors from `profiler::colors` namespace or create your own custom color);
 - block activity status (see `enum EasyBlockStatus`). All block statuses could be changed dynamically at run-time from EasyProfiler GUI. Default status is `profiler::ON`
 
-Examples:
+Example:
 ```cpp
 #include <easy/profiler.h>
 
@@ -47,13 +49,62 @@ void foo(const char* loopName) {
 ### EASY_FUNCTION(. . .);
 This is just syntactic sugar for `EASY_BLOCK(__FUNCTION__, ...);` (for Windows) or `EASY_BLOCK(__func__, ...);` (for Linux).
 
+Example:
+```cpp
+#include <easy/profiler.h>
+
+int bar() {
+    EASY_FUNCTION(); // Block with name "bar" and default color
+    // some code
+    return 0;
+}
+```
+
 ### EASY_EVENT(name, . . .);
 Insert user defined mark into profiler timeline. This is same as `EASY_BLOCK` except such blocks has no duration (ends immidiately).
+
+Example:
+```cpp
+#include <easy/profiler.h>
+
+bool ResourceManager::load() {
+    EASY_FUNCTION(profiler::colors::Yellow500);
+    // some code...
+    EASY_EVENT("Resources loaded", profiler::colors::Magenta);
+    return true;
+}
+```
 
 ### EASY_THREAD(name);
 Set name for current thread. Also creates scoped `ThreadGuard` object which marks current thread as expired and creates `ThreadFinished` event on it's destructor. **Notice:** Please, insert this macro into main thread function.
 
 Using this macro is **optional** but without it you will see raw thread id in profiler timeline instead of human readable name.
 
+Example:
+```cpp
+#include <easy/profiler.h>
+
+void workerThread(void* parameters) {
+    EASY_THREAD("Worker");
+    while (true) {
+        EASY_BLOCK("Worker step");
+        // main worker cycle
+    }
+}
+```
+
 ### EASY_MAIN_THREAD;
 This is syntactic sugar for `EASY_THREAD("Main")`. **Notice:** EasyProfiler does not force you to mark main thread because it does not contain any logic binded to certain thread. This is just for your comfort.
+
+Example:
+```cpp
+#include <easy/profiler.h>
+
+int main() {
+    EASY_MAIN_THREAD;
+    while (true) {
+        // main application cycle
+    }
+    return 0;
+}
+```
