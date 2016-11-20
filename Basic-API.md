@@ -82,9 +82,11 @@ bool ResourceManager::load() {
 }
 ```
 
-### EASY_THREAD(name);
-Set name for current thread. Also creates scoped `ThreadGuard` object which marks current thread as expired and creates `ThreadFinished` event on it's destructor. **Notice:** Please, insert this macro into main thread function.
+### EASY_THREAD_SCOPE(name);
+Set name for current thread. Also creates scoped `ThreadGuard` object which marks current thread as expired and creates `ThreadFinished` event on it's destructor.
+**Notice:** Please, insert this macro into the main thread function (which returns only on thread finish) or some errors may occur.
 
+Only first invoke of the macro has an effect (setting a name).
 Using this macro is **optional** but without it you will see raw thread id in profiler timeline instead of human readable name.
 
 Example:
@@ -92,10 +94,57 @@ Example:
 #include <easy/profiler.h>
 
 void workerThread(void* parameters) {
-    EASY_THREAD("Worker");
+    EASY_THREAD_SCOPE("Worker"); // Setting name for current thread from a main worker function
     while (true) {
         EASY_BLOCK("Worker step");
         // main worker cycle
+    }
+}
+
+int main() {
+    int dummy1 = 1, dummy2 = 2;
+    
+    EASY_PROFILER_ENABLE;
+    std::thread t1(workerThread, &dummy1);
+    std::thread t2(workerThread, &dummy2);
+    t1.join();
+    t2.join();
+    
+    return 0;
+}
+```
+
+### EASY_THREAD(name);
+Set name for current thread.
+**Notice:** This macro does not create a `ThreadGuard` and can be invoked from every function you want, but there is no `ThreadFinished` event.
+
+Only first invoke of the macro has an effect (setting a name).
+Using this macro is **optional** but without it you will see raw thread id in profiler timeline instead of human readable name.
+
+Example:
+```cpp
+#include <easy/profiler.h>
+
+void foo() {
+    EASY_FUNCTION();
+    // ...
+}
+
+void bar() {
+    EASY_THREAD("Worker"); // Setting name for current thread from a custom worker function
+                           // which may be invoked multiple times
+    EASY_FUNCTION();
+    // ...
+}
+
+void workerThread(void* parameters) {
+    while (true) {
+        EASY_BLOCK("Worker step");
+        // main worker cycle
+        foo();
+        bar(); // Only first invoke will give this thread a name
+        bar();
+        bar();
     }
 }
 
