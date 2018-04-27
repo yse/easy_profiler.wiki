@@ -1,7 +1,7 @@
 # Welcome
 
 Latest stable version of profiler is [v2.0.0](https://github.com/yse/easy_profiler/releases/tag/v2.0.0).<br/>
-Please, use navigation bar to the right to navigate on the Wiki ------------------------------------------------------------------>
+Please, use navigation bar to the right to navigate on the Wiki ------------------------------------------------------>
 
 # Contribute!
 
